@@ -1,0 +1,47 @@
+Revisión de código Java (Chat cliente/servidor)
+Fecha de revisión: 2026-03-27
+
+Resumen ejecutivo
+- El proyecto funciona como prototipo, pero no sigue aún buenas prácticas modernas de Java ni arquitectura limpia.
+- Hay alto acoplamiento entre GUI, red y hilos.
+- Hay riesgos de concurrencia en Swing y manejo de errores insuficiente.
+
+Hallazgos principales
+1) Bloqueo potencial de interfaz en servidor
+   - En Server.main se llama a se.iniciar(), que internamente ejecuta accept() bloqueante en el flujo principal.
+
+2) Actualizaciones de Swing fuera del EDT
+   - Hilo_cliente y Hilo_servidor escriben directamente en JTextArea desde hilos de fondo.
+
+3) Manejo de errores débil
+   - Hay catch vacíos y mensajes genéricos, lo que dificulta el diagnóstico.
+
+4) Recursos sin cierre explícito
+   - No hay cierre claro de Socket, ServerSocket, DataInputStream/DataOutputStream ni Scanner.
+
+5) Uso de static en estado de servidor
+   - server_chat usa atributos static para conexión/socket/stream, complica pruebas y escalado.
+
+6) Convenciones de nombre no estándar
+   - Nombres de clases/métodos no siguen Java idiomático (CamelCase para clases, lowerCamelCase para métodos).
+
+7) Configuración frágil
+   - Lectura de config.ini por ruta relativa; puede fallar al ejecutar .jar con doble click.
+
+Evaluación de buenas prácticas
+- Parcial: hay separación cliente/servidor, pero faltan encapsulación, logging estructurado y ciclo de vida de recursos.
+
+Evaluación de arquitectura limpia
+- No cumple aún clean architecture.
+- La capa de UI depende directamente de clases de infraestructura de red.
+- No hay puertos/interfaces de dominio ni casos de uso independientes.
+
+Recomendaciones prioritarias
+1. Crear interfaces de servicio de chat para desacoplar GUI de red.
+2. Actualizar la GUI con SwingUtilities.invokeLater(...).
+3. Implementar cierre ordenado de recursos (close/try-with-resources).
+4. Reemplazar System.out/err por logging consistente.
+5. Renombrar clases y métodos según convenciones Java.
+6. Hacer robusta la carga de configuración (args/properties/classpath).
+
+Fin del contexto.
